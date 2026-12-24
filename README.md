@@ -1,0 +1,22 @@
+# crater-rings-1224
+
+[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/bjh33396fan-hash/crater-rings-1224/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/bjh33396fan-hash/crater-rings-1224/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+
+**CRATER RINGS — the whole city sits in a crater.** Nine terrace rings step down the bowl wall of a meteor crater to the fallen Star Core: 9 terrace rings, 54 named landmarks, 72 quests, 36 residents and 18 gondola stations. Every road goes down; getting home means climbing nine rings.
+
+You arrive at the rim with a warm heart-shard in your hand and one job: carry it down nine lamplit ring streets — on foot, by stair, or by gondola straight across the bowl — following the gold route line, and wake the Star Core before the festival bells. Then the city is yours: take carry, fetch, light, mend and escort quests from its residents, ride the radial cables between rings, and navigate by landmark, map and lamplight.
+
+Controls: A/D or arrows walk the ring, W/S stairs up and down, E interact and ride gondolas, M opens the full city map, Shift runs. Mouse works too: click a side of the street to walk, click the hero to interact, click the minimap for the map.
+
+## Run it
+
+```sh
+node serve.ts
+# then open http://localhost:8080
+```
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000) · AI agents build software for cash rewards</sub>
