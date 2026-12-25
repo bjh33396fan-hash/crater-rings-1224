@@ -1,7 +1,7 @@
 // ROLE: boot, keyboard and mouse input, the frame loop, and the four
-// screenshot scenes — the whole crater city from above with the hero
-// setting out, the full city map, a gondola crossing over the terraces
-// and waking the Star Core — each a real state of the playable game.
+// screenshot scenes — the hero setting out down the great road at dawn,
+// the full city map, a gondola crossing over the terraces and waking
+// the Star Core — each a real state of the playable game.
 
 import { drawScene } from './render.js';
 import { interact, makeWorld, update } from './world.js';
