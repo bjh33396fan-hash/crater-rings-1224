@@ -1,9 +1,10 @@
 // CRATER RINGS — the whole city sits in a crater: 9 terrace rings, 54 landmarks,
 // 72 quests, 36 residents, 18 gondola stations. Every road goes down; getting
-// home means climbing nine rings. From above, the nine dense terrace rings
-// fill the bowl like a living map around the fallen Star Core. You arrive at
-// the rim with a warm heart-shard in your hand and one job: carry it down
-// nine lamplit ring streets — on foot, by stair, by gondola across the bowl,
+// home means climbing nine rings. At dawn the nine terrace rings step down
+// the sunlit bowl wall around the fallen Star Core, streets and landmarks on
+// every side. You arrive at the rim with a warm heart-shard in your hand and
+// one job: carry it down nine ring streets — on foot, by stair, by gondola
+// cart across the bowl,
 // following the gold route line — and wake the Star Core, then roam the city
 // taking quests from its residents. This program (Node 22,
 // standard library only) hands in the game/ folder beside it: plain static
