@@ -1,6 +1,7 @@
 // ROLE: boot, keyboard and mouse input, the frame loop, and the four
-// screenshot scenes — cover departure, city map, gondola crossing and
-// waking the Star Core — each a real state of the playable game.
+// screenshot scenes — the whole crater city from above with the hero
+// setting out, the full city map, a gondola crossing over the terraces
+// and waking the Star Core — each a real state of the playable game.
 
 import { drawScene } from './render.js';
 import { interact, makeWorld, update } from './world.js';
@@ -18,8 +19,8 @@ const shot = params.get('shot');
 // the bowl, and pouring the heart-shard's light into the Star Core.
 function poseShot(name) {
   if (name === 'cover') {
-    world.hero.ring = 0;
-    world.hero.angle = 0.55;
+    world.hero.ring = 2;
+    world.hero.angle = 1.9;
     world.hero.facing = 1;
     world.hero.walkPhase = 2.2;
     world.time = 4;
