@@ -10,7 +10,7 @@ You arrive at the rim with a warm heart-shard in your hand and one job: carry it
 
 Controls: A/D or arrows walk the ring, W/S stairs up and down, E interact and ride gondolas, M opens the full city map, Shift runs. Mouse works too: click a side of the street to walk, click the hero to interact, click the minimap for the map.
 
-The crater vista, hero and gondola cart are illustrated assets generated for this entry (`game/assets/backdrop.jpg`, `hero.png`, `cart.png`); the renderer composites them with the route line, compass, quest card, minimap and readouts, and parallaxes the bowl as you walk.
+The crater vista, the top-down city map, the Core plaza, the hero and the gondola cart are illustrated assets generated for this entry (`game/assets/backdrop.jpg`, `map.jpg`, `core.jpg`, `hero.png`, `cart.png`); the renderer composites them with the route line, compass, quest card, minimap and readouts, and parallaxes the bowl as you walk. The map screen paints your gold route, landmarks, stations and residents over the illustrated crater city.
 
 ## Run it
 
