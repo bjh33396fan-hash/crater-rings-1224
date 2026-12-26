@@ -1,9 +1,13 @@
-// ROLE: the sunlit third-person crater vista — dawn sky over nine
-// terrace rings stepping down the bowl wall, dense shaded streets,
-// market stalls, banners and landmarks on both sides, the gold route
-// road running in perspective to the Star Core spire, the hero large
-// in the foreground with her gondola cart, compass, quest card, round
-// minimap and speed readout.
+// ROLE: the sunlit third-person crater vista — an illustrated backdrop
+// painted for this game (assets/backdrop.jpg: nine terrace rings of
+// storybook houses stepping down the bowl wall to the Star Core spire,
+// gondola cables overhead, the great road running in perspective to
+// the plaza) with illustrated hero and gondola-cart sprites
+// (assets/hero.png, assets/cart.png, generated for this entry and
+// chroma-keyed), composited by this renderer with the gold route line,
+// compass, quest card, round minimap and speed readout. The backdrop
+// parallaxes as the hero walks the rings; a missing asset fails
+// visibly instead of falling back to code-drawn art.
 // One renderer draws the playable game and all four screenshot scenes:
 // setting out, the city map, the gondola crossing and waking the Core.
 
@@ -13,6 +17,65 @@ import { currentQuest, questDistance } from './world.js';
 const W = 1280;
 const H = 720;
 const TAU = Math.PI * 2;
+
+// Illustrated assets generated for this entry. They must load before
+// the first frame; a failure throws so the boot screen shows it.
+const ASSETS = {};
+export async function loadAssets() {
+  const files = { backdrop: 'assets/backdrop.jpg', hero: 'assets/hero.png',
+    cart: 'assets/cart.png' };
+  await Promise.all(Object.entries(files).map(([name, src]) => new Promise(
+    (resolve, reject) => {
+      const img = new Image();
+      img.onload = () => { ASSETS[name] = img; resolve(); };
+      img.onerror = () => reject(new Error('missing asset ' + src));
+      img.src = src;
+    })));
+}
+
+function drawBackdrop(ctx, world, zoom, focusY) {
+  const img = ASSETS.backdrop;
+  const scale = Math.max(W / img.width, H / img.height) * zoom;
+  const w = img.width * scale;
+  const h = img.height * scale;
+  // parallax: the bowl swings as the hero walks the ring and sinks as
+  // she descends, so the world visibly moves with the player
+  const ox = -Math.sin(world.hero.angle) * 34 - (w - W) / 2;
+  const oy = focusY - h / 2 + (world.hero.ring - 4) * 4;
+  ctx.drawImage(img, ox, oy, w, h);
+  // gold route dashes down the great road to the Core plaza
+  ctx.fillStyle = 'rgba(255,181,46,0.92)';
+  for (let i = 0; i < 8; i++) {
+    const f = i / 8;
+    const y = 706 - f * f * 218;
+    const dw = 16 - f * 11;
+    rr(ctx, W / 2 - dw / 2, y, dw, 22 - f * 14, dw / 2);
+    ctx.fill();
+  }
+}
+
+function drawHeroSprite(ctx, cx, baseY, height, bob) {
+  const img = ASSETS.hero;
+  const w = img.width * height / img.height;
+  ctx.fillStyle = 'rgba(60,38,20,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(cx, baseY - 4, w * 0.34, 13, 0, 0, TAU);
+  ctx.fill();
+  ctx.drawImage(img, cx - w / 2, baseY - height + bob, w, height);
+}
+
+function drawCartSprite(ctx, cx, baseY, height) {
+  const img = ASSETS.cart;
+  const w = img.width * height / img.height;
+  ctx.strokeStyle = 'rgba(70,52,38,0.85)';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(cx - 420, baseY - height - 150);
+  ctx.lineTo(cx + w * 0.08, baseY - height + 6);
+  ctx.lineTo(cx + 430, baseY - height - 120);
+  ctx.stroke();
+  ctx.drawImage(img, cx - w / 2, baseY - height, w, height);
+}
 
 function rng(seed) {
   let s = seed >>> 0;
@@ -670,10 +733,17 @@ export function drawScene(ctx, world, shot) {
     return;
   }
   const phase = world.hero.walkPhase;
-  drawSky(ctx);
-  drawBowl(ctx, world);
   const charge = world.mode === 'core' ? Math.max(world.coreCharge, 0.62) : 0.25;
-  drawCoreSpire(ctx, W / 2, 470, shot === 'core' ? 1.42 : 1.12, charge, world.time);
+  if (shot === 'core' || world.mode === 'core') drawBackdrop(ctx, world, 1.5, 470);
+  else if (shot === 'ride' || world.mode === 'ride') drawBackdrop(ctx, world, 1.22, 400);
+  else drawBackdrop(ctx, world, 1.1, 372);
+  if (charge > 0.4) {
+    const glow = ctx.createRadialGradient(W / 2, 330, 10, W / 2, 330, 300);
+    glow.addColorStop(0, `rgba(170,235,255,${0.4 * charge})`);
+    glow.addColorStop(1, 'rgba(170,235,255,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+  }
   ctx.fillStyle = 'rgba(20,34,48,0.45)';
   rr(ctx, W / 2 - 150, 182, 300, 28, 8); ctx.fill();
   label(ctx, `Star Core Spire · ${questDistance(world)} m`, W / 2, 196, 21, '#ffe9c4');
@@ -682,7 +752,8 @@ export function drawScene(ctx, world, shot) {
     ctx.strokeStyle = 'rgba(70,52,38,0.9)';
     ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(120, 210); ctx.lineTo(1160, 330); ctx.stroke();
-    drawCart(ctx, 700, 656, 1.72, true, phase);
+    drawCartSprite(ctx, 730, 700, 430);
+    drawHeroSprite(ctx, 430, 716, 326, Math.sin(phase) * 5);
     ctx.fillStyle = 'rgba(20,34,48,0.55)';
     rr(ctx, 400, 282, 480, 40, 10); ctx.fill();
     label(ctx, `GONDOLA → ${RINGS[Math.round(world.ride ? world.ride.toRing : 8)].name.toUpperCase()}`,
@@ -698,14 +769,19 @@ export function drawScene(ctx, world, shot) {
     ctx.strokeStyle = 'rgba(255,255,255,0.85)';
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(556, 560); ctx.quadraticCurveTo(610, 470, 640, 392); ctx.stroke();
-    drawPersonBack(ctx, 500, 724, 1.62, 8, 0.4, true);
-    drawPersonBack(ctx, 800, 690, 0.95, 265, 1.2, false);
-    drawPersonBack(ctx, 872, 700, 0.85, 48, 2.4, false);
-    label(ctx, 'Keeper Ansel · the wardens watch', 836, 520, 19, '#20303f');
-    label(ctx, 'WAKE THE STAR CORE', 660, 138, 40, '#fff8ea');
+    drawHeroSprite(ctx, 500, 716, 352, 0);
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    ctx.filter = 'hue-rotate(140deg) saturate(0.8)';
+    drawHeroSprite(ctx, 836, 700, 190, 0);
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,243,218,0.88)';
+    rr(ctx, 686, 486, 300, 28, 8); ctx.fill();
+    label(ctx, 'Keeper Ansel · the wardens watch', 836, 500, 17, '#7a3a1e');
+    label(ctx, 'WAKE THE STAR CORE', 660, 126, 40, '#fff8ea');
     ctx.fillStyle = 'rgba(20,34,48,0.55)';
-    rr(ctx, 430, 142, 420, 34, 9); ctx.fill();
-    label(ctx, `core charge ${Math.round(charge * 100)}% · hold E`, 640, 159, 21, '#9fe8ff');
+    rr(ctx, 430, 150, 420, 34, 9); ctx.fill();
+    label(ctx, `core charge ${Math.round(charge * 100)}% · hold E`, 640, 167, 21, '#9fe8ff');
     drawQuestCard(ctx, world);
     drawCompass(ctx, world);
     drawMinimap(ctx, world);
@@ -714,13 +790,13 @@ export function drawScene(ctx, world, shot) {
     if (shot === 'cover') {
       drawCountsStrip(ctx);
     }
-    drawCart(ctx, 884, 712, 1.22, false, phase);
-    ctx.fillStyle = 'rgba(255,243,218,0.88)'; rr(ctx, 746, 452, 276, 30, 8); ctx.fill();
-    label(ctx, 'GONDOLA CART · E TO RIDE', 884, 467, 18, '#7a3a1e');
-    drawPersonBack(ctx, 408, 722, 1.62, 8, phase, true);
+    drawCartSprite(ctx, 902, 718, 318);
+    ctx.fillStyle = 'rgba(255,243,218,0.88)'; rr(ctx, 764, 386, 276, 30, 8); ctx.fill();
+    label(ctx, 'GONDOLA CART · E TO RIDE', 902, 401, 18, '#7a3a1e');
+    drawHeroSprite(ctx, 400, 716, 344, Math.sin(phase) * 5);
     ctx.fillStyle = 'rgba(255,243,218,0.88)';
-    rr(ctx, 234, 400, 348, 34, 9); ctx.fill();
-    label(ctx, 'YOU · heart-shard in hand', 408, 417, 22, '#7a3a1e');
+    rr(ctx, 226, 332, 348, 34, 9); ctx.fill();
+    label(ctx, 'YOU · heart-shard in hand', 400, 349, 22, '#7a3a1e');
     drawQuestCard(ctx, world);
     drawCompass(ctx, world);
     drawMinimap(ctx, world);

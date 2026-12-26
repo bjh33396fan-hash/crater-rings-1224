@@ -3,7 +3,7 @@
 // the full city map, a gondola crossing over the terraces and waking
 // the Star Core — each a real state of the playable game.
 
-import { drawScene } from './render.js';
+import { drawScene, loadAssets } from './render.js';
 import { interact, makeWorld, update } from './world.js';
 
 const canvas = document.getElementById('game');
@@ -116,7 +116,19 @@ function frame(now) {
   drawScene(ctx, world, shot);
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+// Illustrated assets load first; a missing file shows a loud error
+// screen rather than silently falling back to code-drawn art.
+loadAssets().then(
+  () => requestAnimationFrame(frame),
+  (err) => {
+    ctx.fillStyle = '#a00060';
+    ctx.fillRect(0, 0, 1280, 720);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 34px Verdana, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ASSET FAILED TO LOAD: ' + err.message, 640, 360);
+    window.craterRings.assetError = String(err.message);
+  });
 
 // A tiny handle for automated playtests: the same state the player sees.
 window.craterRings = { world, interact, keys };
