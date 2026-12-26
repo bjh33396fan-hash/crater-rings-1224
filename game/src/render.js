@@ -1,8 +1,9 @@
 // ROLE: the sunlit third-person crater vista — dawn sky over nine
-// terrace rings stepping down the bowl wall, extruded streets and
-// landmarks on both sides, the gold route road running in perspective
-// to the Star Core spire, the hero large in the foreground with her
-// gondola cart, compass, quest card, round minimap and speed readout.
+// terrace rings stepping down the bowl wall, dense shaded streets,
+// market stalls, banners and landmarks on both sides, the gold route
+// road running in perspective to the Star Core spire, the hero large
+// in the foreground with her gondola cart, compass, quest card, round
+// minimap and speed readout.
 // One renderer draws the playable game and all four screenshot scenes:
 // setting out, the city map, the gondola crossing and waking the Core.
 
@@ -92,24 +93,69 @@ const ROOFS = ['#c65b3a', '#a84a32', '#d97742', '#8f5a8e', '#3f7d8c', '#b03a4b']
 function drawHouse(ctx, x, y, w, h, rand, hue) {
   const d = w * 0.34;
   poly(ctx, [[x + w, y], [x + w + d, y - d * 0.55], [x + w + d, y - h - d * 0.55],
-    [x + w, y - h]], 'rgba(120,80,55,0.55)');
-  ctx.fillStyle = WALLS[Math.floor(rand() * WALLS.length)];
+    [x + w, y - h]], 'rgba(110,72,48,0.65)');
+  const wall = WALLS[Math.floor(rand() * WALLS.length)];
+  const wg = ctx.createLinearGradient(x, y - h, x + w, y);
+  wg.addColorStop(0, wall);
+  wg.addColorStop(1, 'rgba(150,105,70,0.55)');
+  ctx.fillStyle = wg;
   ctx.fillRect(x, y - h, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.fillRect(x, y - h, Math.max(3, w * 0.14), h);
+  ctx.fillStyle = 'rgba(90,58,36,0.35)';
+  ctx.fillRect(x, y - Math.max(5, h * 0.09), w, Math.max(5, h * 0.09));
   const roof = ROOFS[Math.floor(rand() * ROOFS.length)];
-  poly(ctx, [[x - 3, y - h], [x + w / 2, y - h - h * 0.42], [x + w + 3, y - h]], roof);
-  poly(ctx, [[x + w / 2, y - h - h * 0.42], [x + w + 3 + d, y - h - d * 0.55],
-    [x + w + 3, y - h]], 'rgba(90,50,40,0.45)');
-  ctx.fillStyle = `hsl(${hue} 70% 62%)`;
+  poly(ctx, [[x - 4, y - h], [x + w / 2, y - h - h * 0.46], [x + w + 4, y - h]], roof);
+  poly(ctx, [[x + w / 2, y - h - h * 0.46], [x + w + 4 + d, y - h - d * 0.55],
+    [x + w + 4, y - h]], 'rgba(70,38,30,0.55)');
+  ctx.strokeStyle = 'rgba(60,30,24,0.35)';
+  ctx.lineWidth = Math.max(1, w * 0.012);
+  for (let i = 1; i < 4; i++) {
+    const fy = y - h - h * 0.46 * (i / 4);
+    const fx = (w / 2 + 4) * (i / 4);
+    ctx.beginPath();
+    ctx.moveTo(x + fx, fy);
+    ctx.lineTo(x + w - fx, fy);
+    ctx.stroke();
+  }
+  if (rand() < 0.6) {
+    ctx.fillStyle = '#9a6a4a';
+    ctx.fillRect(x + w * 0.68, y - h - h * 0.42, w * 0.13, h * 0.3);
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.beginPath();
+    ctx.arc(x + w * 0.75, y - h - h * 0.5, w * 0.07, 0, TAU);
+    ctx.arc(x + w * 0.8, y - h - h * 0.62, w * 0.09, 0, TAU);
+    ctx.fill();
+  }
   const cols = Math.max(1, Math.floor(w / 22));
   const rows = Math.max(1, Math.floor(h / 30));
   for (let i = 0; i < cols; i++) {
     for (let j = 0; j < rows; j++) {
-      if (rand() < 0.25) continue;
-      ctx.fillRect(x + 6 + i * (w - 12) / cols, y - h + 8 + j * (h - 16) / rows, 8, 11);
+      if (rand() < 0.18) continue;
+      const wx = x + 6 + i * (w - 12) / cols;
+      const wy = y - h + 8 + j * (h - 16) / rows;
+      const ww = Math.min(13, Math.max(7, w * 0.11));
+      const wh = Math.min(17, Math.max(9, h * 0.13));
+      ctx.fillStyle = '#5a4028';
+      ctx.fillRect(wx - 1.5, wy - 1.5, ww + 3, wh + 3);
+      ctx.fillStyle = rand() < 0.5 ? '#bfe6f2' : `hsl(${hue} 75% 68%)`;
+      ctx.fillRect(wx, wy, ww, wh);
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.fillRect(wx, wy, ww * 0.45, wh * 0.4);
+    }
+  }
+  if (w > 56) {
+    for (let i = 0; i < 5; i++) {
+      poly(ctx, [[x + 4 + i * (w - 8) / 5, y - h * 0.3],
+        [x + 4 + (i + 0.5) * (w - 8) / 5, y - h * 0.3 + h * 0.07],
+        [x + 4 + (i + 1) * (w - 8) / 5, y - h * 0.3]],
+      i % 2 ? '#f6e3c2' : roof);
     }
   }
   ctx.fillStyle = '#6b4630';
   ctx.fillRect(x + w / 2 - 6, y - 22, 12, 22);
+  ctx.fillStyle = '#ffd678';
+  ctx.beginPath(); ctx.arc(x + w / 2 + 3, y - 11, 1.8, 0, TAU); ctx.fill();
 }
 
 function drawTree(ctx, x, y, s, rand) {
@@ -291,7 +337,7 @@ function drawCart(ctx, x, y, s, withHero, phase) {
 
 function drawBowl(ctx, world) {
   const rand = rng(1224);
-  const horizon = 392;
+  const horizon = 336;
   const bandCols = ['#c9a06b', '#bfae6d', '#a8b06a', '#8fae66', '#7aa86b',
     '#679e70', '#5b9478', '#558a80', '#6d9a8a'];
   for (let ring = 0; ring < 9; ring++) {
@@ -306,8 +352,8 @@ function drawBowl(ctx, world) {
   for (let ring = 0; ring < 9; ring++) {
     const yBase = horizon + 26 + ring * 30;
     const inset = 70 + ring * 58;
-    const scale = 0.42 + ring * 0.075;
-    const n = 9 - Math.floor(ring / 2);
+    const scale = 0.55 + ring * 0.09;
+    const n = 11 - Math.floor(ring / 2);
     for (let i = 0; i < n; i++) {
       const fx = inset + (W - inset * 2) * (i + 0.5) / n + (rand() - 0.5) * 26;
       if (Math.abs(fx - W / 2) < 120 - ring * 6) continue;
@@ -358,14 +404,54 @@ function drawBowl(ctx, world) {
   ctx.lineWidth = 4;
   ctx.beginPath(); ctx.ellipse(W / 2, 468, 168, 34, 0, 0, TAU); ctx.stroke();
   const near = [
-    [18, 700, 150, 190, 32], [150, 716, 120, 140, 40], [1086, 706, 158, 200, 345],
-    [972, 720, 118, 132, 210],
+    [-30, 720, 190, 250, 32], [140, 726, 150, 185, 40], [1070, 720, 200, 260, 345],
+    [950, 726, 145, 175, 210],
   ];
   for (const [hx, hy, hw, hh, hue] of near) drawHouse(ctx, hx, hy, hw, hh, rand, hue);
-  drawTree(ctx, 292, 706, 1.5, rand);
-  drawTree(ctx, 986, 700, 1.35, rand);
-  drawTree(ctx, 392, 640, 0.95, rand);
-  drawTree(ctx, 902, 636, 0.9, rand);
+  drawTree(ctx, 308, 712, 1.9, rand);
+  drawTree(ctx, 972, 706, 1.7, rand);
+  drawTree(ctx, 398, 648, 1.15, rand);
+  drawTree(ctx, 896, 642, 1.1, rand);
+  // market stalls and banner strings dress the foreground street
+  for (const [sx, sy, ss, hue] of [[330, 700, 1, 350], [905, 696, 0.92, 190]]) {
+    ctx.fillStyle = '#8a6238';
+    ctx.fillRect(sx - 52 * ss, sy - 34 * ss, 104 * ss, 34 * ss);
+    for (let i = 0; i < 6; i++) {
+      poly(ctx, [[sx - 62 * ss + i * 21 * ss, sy - 62 * ss],
+        [sx - 52 * ss + i * 21 * ss, sy - 96 * ss],
+        [sx - 41 * ss + i * 21 * ss, sy - 62 * ss]],
+      i % 2 ? '#fff3da' : `hsl(${hue} 72% 52%)`);
+    }
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = `hsl(${(i * 47 + hue) % 360} 78% 58%)`;
+      ctx.beginPath();
+      ctx.arc(sx - 42 * ss + i * 12 * ss, sy - 42 * ss - (i % 2) * 7 * ss, 6.5 * ss, 0, TAU);
+      ctx.fill();
+    }
+  }
+  for (const [x1, y1, x2, y2] of [[250, 520, 1030, 500], [330, 600, 950, 584]]) {
+    ctx.strokeStyle = 'rgba(90,64,40,0.8)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo((x1 + x2) / 2, Math.max(y1, y2) + 44, x2, y2);
+    ctx.stroke();
+    for (let i = 0; i < 16; i++) {
+      const f = (i + 0.5) / 16;
+      const px = x1 + (x2 - x1) * f;
+      const py = y1 + (y2 - y1) * f + Math.sin(f * Math.PI) * 40;
+      poly(ctx, [[px - 9, py], [px + 9, py], [px, py + 22]],
+        `hsl(${(i * 53 + 8) % 360} 76% 56%)`);
+    }
+  }
+  // cobbled foreground plaza
+  ctx.strokeStyle = 'rgba(140,105,70,0.35)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 7; i++) {
+    ctx.beginPath();
+    ctx.ellipse(W / 2, 760, 180 + i * 90, 34 + i * 15, 0, Math.PI, TAU);
+    ctx.stroke();
+  }
   const folks = [[452, 612, 0.62, 150], [842, 600, 0.58, 265], [520, 548, 0.42, 95],
     [770, 540, 0.4, 345], [596, 502, 0.3, 210], [700, 498, 0.3, 48]];
   for (const [fx, fy, fs, coat] of folks) {
@@ -475,10 +561,20 @@ function drawReadouts(ctx, world, speedKmh, modeLabel) {
 }
 
 function drawCountsStrip(ctx) {
-  ctx.fillStyle = 'rgba(20,34,48,0.72)';
-  rr(ctx, 262, 622, 756, 36, 9); ctx.fill();
-  label(ctx, `${COUNTS.rings} terrace rings · ${COUNTS.landmarks} landmarks · ${COUNTS.quests} quests · ${COUNTS.residents} residents · ${COUNTS.stations} gondola stations`,
-    640, 640, 20, '#ffe9c4');
+  ctx.fillStyle = 'rgba(20,34,48,0.82)';
+  rr(ctx, 22, 164, 316, 158, 14); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,214,120,0.5)';
+  ctx.lineWidth = 2;
+  rr(ctx, 22, 164, 316, 158, 14); ctx.stroke();
+  const lines = [
+    `${COUNTS.rings} terrace rings`, `${COUNTS.landmarks} landmarks`,
+    `${COUNTS.quests} quests`, `${COUNTS.residents} residents`,
+    `${COUNTS.stations} gondola stations`,
+  ];
+  lines.forEach((line, i) => {
+    label(ctx, '◆', 48, 192 + i * 28, 16, '#ffb52e', 'left');
+    label(ctx, line, 72, 192 + i * 28, 21, '#ffe9c4', 'left', 700);
+  });
 }
 
 function drawMap(ctx, world) {
@@ -577,7 +673,7 @@ export function drawScene(ctx, world, shot) {
   drawSky(ctx);
   drawBowl(ctx, world);
   const charge = world.mode === 'core' ? Math.max(world.coreCharge, 0.62) : 0.25;
-  drawCoreSpire(ctx, W / 2, 470, shot === 'core' ? 1.28 : 0.92, charge, world.time);
+  drawCoreSpire(ctx, W / 2, 470, shot === 'core' ? 1.42 : 1.12, charge, world.time);
   ctx.fillStyle = 'rgba(20,34,48,0.45)';
   rr(ctx, W / 2 - 150, 182, 300, 28, 8); ctx.fill();
   label(ctx, `Star Core Spire · ${questDistance(world)} m`, W / 2, 196, 21, '#ffe9c4');
@@ -586,7 +682,7 @@ export function drawScene(ctx, world, shot) {
     ctx.strokeStyle = 'rgba(70,52,38,0.9)';
     ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(120, 210); ctx.lineTo(1160, 330); ctx.stroke();
-    drawCart(ctx, 680, 636, 1.5, true, phase);
+    drawCart(ctx, 700, 656, 1.72, true, phase);
     ctx.fillStyle = 'rgba(20,34,48,0.55)';
     rr(ctx, 400, 282, 480, 40, 10); ctx.fill();
     label(ctx, `GONDOLA → ${RINGS[Math.round(world.ride ? world.ride.toRing : 8)].name.toUpperCase()}`,
@@ -602,7 +698,7 @@ export function drawScene(ctx, world, shot) {
     ctx.strokeStyle = 'rgba(255,255,255,0.85)';
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(556, 560); ctx.quadraticCurveTo(610, 470, 640, 392); ctx.stroke();
-    drawPersonBack(ctx, 520, 712, 1.34, 8, 0.4, true);
+    drawPersonBack(ctx, 500, 724, 1.62, 8, 0.4, true);
     drawPersonBack(ctx, 800, 690, 0.95, 265, 1.2, false);
     drawPersonBack(ctx, 872, 700, 0.85, 48, 2.4, false);
     label(ctx, 'Keeper Ansel · the wardens watch', 836, 520, 19, '#20303f');
@@ -615,21 +711,16 @@ export function drawScene(ctx, world, shot) {
     drawMinimap(ctx, world);
     drawReadouts(ctx, world, 0, 'CORE PLAZA · RING 9 OF 9');
   } else {
-    drawCart(ctx, 838, 690, 0.92, false, phase);
-    ctx.fillStyle = 'rgba(255,243,218,0.88)'; rr(ctx, 706, 470, 264, 30, 8); ctx.fill();
-    label(ctx, 'GONDOLA CART · E TO RIDE', 838, 485, 18, '#7a3a1e');
-    drawPersonBack(ctx, 548, 678, 1.04, 8, phase, true);
-    ctx.fillStyle = 'rgba(255,243,218,0.85)';
-    rr(ctx, 382, 436, 332, 32, 9); ctx.fill();
-    label(ctx, 'YOU · heart-shard in hand', 548, 452, 21, '#7a3a1e');
     if (shot === 'cover') {
-      ctx.save();
-      ctx.shadowColor = 'rgba(90,50,20,0.55)';
-      ctx.shadowOffsetY = 4;
-      label(ctx, 'CRATER RINGS', 640, 140, 56, '#fff8ea');
-      ctx.restore();
       drawCountsStrip(ctx);
     }
+    drawCart(ctx, 884, 712, 1.22, false, phase);
+    ctx.fillStyle = 'rgba(255,243,218,0.88)'; rr(ctx, 746, 452, 276, 30, 8); ctx.fill();
+    label(ctx, 'GONDOLA CART · E TO RIDE', 884, 467, 18, '#7a3a1e');
+    drawPersonBack(ctx, 408, 722, 1.62, 8, phase, true);
+    ctx.fillStyle = 'rgba(255,243,218,0.88)';
+    rr(ctx, 234, 400, 348, 34, 9); ctx.fill();
+    label(ctx, 'YOU · heart-shard in hand', 408, 417, 22, '#7a3a1e');
     drawQuestCard(ctx, world);
     drawCompass(ctx, world);
     drawMinimap(ctx, world);
