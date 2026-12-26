@@ -23,7 +23,6 @@ function poseShot(name) {
     world.hero.angle = 1.9;
     world.hero.facing = 1;
     world.hero.walkPhase = 2.2;
-    world.hero.moving = 1;
     world.time = 4;
     world.messageUntil = 0;
   } else if (name === 'map') {

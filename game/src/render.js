@@ -3,9 +3,7 @@
 // storybook houses stepping down the bowl wall to the Star Core spire;
 // assets/map.jpg: the same crater city from directly above, nine ring
 // streets around the crystal; assets/core.jpg: the Core plaza at
-// ground level, wardens and market stalls under the gondola cables;
-// assets/ride.jpg: the gondola crossing high over the terraces, cabins
-// on diagonal cables above the ring streets toward the crystal)
+// ground level, wardens and market stalls under the gondola cables)
 // with illustrated hero and gondola-cart sprites (assets/hero.png,
 // assets/cart.png, generated for this entry and chroma-keyed),
 // composited by this renderer with the gold route line, compass,
@@ -27,8 +25,7 @@ const TAU = Math.PI * 2;
 const ASSETS = {};
 export async function loadAssets() {
   const files = { backdrop: 'assets/backdrop.jpg', hero: 'assets/hero.png',
-    cart: 'assets/cart.png', map: 'assets/map.jpg', core: 'assets/core.jpg',
-    ride: 'assets/ride.jpg' };
+    cart: 'assets/cart.png', map: 'assets/map.jpg', core: 'assets/core.jpg' };
   await Promise.all(Object.entries(files).map(([name, src]) => new Promise(
     (resolve, reject) => {
       const img = new Image();
@@ -57,20 +54,6 @@ function drawBackdrop(ctx, world, zoom, focusY) {
     rr(ctx, W / 2 - dw / 2, y, dw, 22 - f * 14, dw / 2);
     ctx.fill();
   }
-}
-
-// The crossing has its own illustrated vista: high over the terraces,
-// cabins on diagonal cables, the crystal ahead — a different scene
-// from the street-level cover, so the four shots read as a journey.
-function drawRideBackdrop(ctx, world) {
-  const img = ASSETS.ride;
-  const scale = Math.max(W / img.width, H / img.height) * 1.08;
-  const w = img.width * scale;
-  const h = img.height * scale;
-  const t = world.ride ? world.ride.t : 0.46;
-  const ox = -(w - W) / 2 - Math.sin(world.hero.angle) * 26 + (t - 0.46) * 60;
-  const oy = (H - h) / 2 + (t - 0.46) * 26;
-  ctx.drawImage(img, ox, oy, w, h);
 }
 
 function drawHeroSprite(ctx, cx, baseY, height, bob) {
@@ -120,17 +103,6 @@ function label(ctx, text, x, y, size, color, align = 'center', weight = 800) {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = color;
   ctx.fillText(text, x, y);
-}
-
-// shrink a label until it fits its panel — HUD text never clips
-function fitLabel(ctx, text, x, y, size, color, maxWidth, weight = 800) {
-  let s = size;
-  ctx.font = `${weight} ${s}px "Trebuchet MS", Verdana, sans-serif`;
-  while (ctx.measureText(text).width > maxWidth && s > 11) {
-    s -= 1;
-    ctx.font = `${weight} ${s}px "Trebuchet MS", Verdana, sans-serif`;
-  }
-  label(ctx, text, x, y, s, color, 'left', weight);
 }
 
 function poly(ctx, pts, fill) {
@@ -587,9 +559,9 @@ function drawQuestCard(ctx, world) {
   label(ctx, world.questIndex < 0 ? '✦ THE DESCENT' : `✦ QUEST ${world.questDone + 1} OF ${COUNTS.quests}`,
     44, 44, 17, '#ffd678', 'left');
   label(ctx, q.title, 44, 76, 29, '#ffffff', 'left');
-  fitLabel(ctx, q.text, 44, 106, 17, '#cfe2ee', 372, 600);
-  fitLabel(ctx, `${questDistance(world)} m · reward ${q.reward} coins · ${q.giverName}`,
-    44, 132, 17, '#9fe8ff', 372, 700);
+  label(ctx, q.text.length > 40 ? q.text.slice(0, 40) + '…' : q.text, 44, 106, 17, '#cfe2ee', 'left', 600);
+  label(ctx, `${questDistance(world)} m · reward ${q.reward} ember coins · ${q.giverName}`,
+    44, 132, 17, '#9fe8ff', 'left', 700);
 }
 
 function drawMinimap(ctx, world) {
@@ -598,12 +570,12 @@ function drawMinimap(ctx, world) {
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
   ctx.save();
   ctx.beginPath(); ctx.arc(cx, cy, r - 3, 0, TAU); ctx.clip();
-  // the minimap is a crop of the illustrated city map itself, so it
-  // shares the paintings' medium instead of flat vector rings
-  const mapImg = ASSETS.map;
-  const side = Math.min(mapImg.width, mapImg.height);
-  ctx.drawImage(mapImg, (mapImg.width - side) / 2, (mapImg.height - side) / 2,
-    side, side, cx - r, cy - r, r * 2, r * 2);
+  const cols = ['#d9b878', '#cbb877', '#b5ba72', '#97b56e', '#7cab6e',
+    '#649e72', '#558f7c', '#4d7f86', '#7fb6c9'];
+  for (let ring = 0; ring < 9; ring++) {
+    ctx.fillStyle = cols[ring];
+    ctx.beginPath(); ctx.arc(cx, cy, r - 3 - ring * 8.6, 0, TAU); ctx.fill();
+  }
   const pos = (ring, angle) => {
     const rad = (r - 8) * (1 - ring / 10.5);
     return [cx + Math.cos(angle) * rad, cy + Math.sin(angle) * rad * 0.92];
@@ -790,7 +762,7 @@ export function drawScene(ctx, world, shot) {
     const ox = -Math.sin(world.hero.angle) * 22 - (w - W) / 2;
     ctx.drawImage(img, ox, (H - h) / 2, w, h);
   }
-  else if (shot === 'ride' || world.mode === 'ride') drawRideBackdrop(ctx, world);
+  else if (shot === 'ride' || world.mode === 'ride') drawBackdrop(ctx, world, 1.22, 400);
   else drawBackdrop(ctx, world, 1.1, 372);
   if (charge > 0.4) {
     const glow = ctx.createRadialGradient(W / 2, 330, 10, W / 2, 330, 300);
@@ -804,8 +776,11 @@ export function drawScene(ctx, world, shot) {
   label(ctx, `Star Core Spire · ${questDistance(world)} m`, W / 2, 196, 21, '#ffe9c4');
 
   if (shot === 'ride' || world.mode === 'ride') {
-    drawCartSprite(ctx, 760, 706, 440);
-    drawHeroSprite(ctx, 492, 712, 340, Math.sin(phase) * 5);
+    ctx.strokeStyle = 'rgba(70,52,38,0.9)';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(120, 210); ctx.lineTo(1160, 330); ctx.stroke();
+    drawCartSprite(ctx, 730, 700, 430);
+    drawHeroSprite(ctx, 430, 716, 326, Math.sin(phase) * 5);
     ctx.fillStyle = 'rgba(20,34,48,0.55)';
     rr(ctx, 400, 282, 480, 40, 10); ctx.fill();
     label(ctx, `GONDOLA → ${RINGS[Math.round(world.ride ? world.ride.toRing : 8)].name.toUpperCase()}`,
