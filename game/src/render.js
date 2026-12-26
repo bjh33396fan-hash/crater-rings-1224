@@ -1,11 +1,13 @@
-// ROLE: the sunlit third-person crater vista — an illustrated backdrop
+// ROLE: the sunlit third-person crater vista — illustrated backdrops
 // painted for this game (assets/backdrop.jpg: nine terrace rings of
-// storybook houses stepping down the bowl wall to the Star Core spire,
-// gondola cables overhead, the great road running in perspective to
-// the plaza) with illustrated hero and gondola-cart sprites
-// (assets/hero.png, assets/cart.png, generated for this entry and
-// chroma-keyed), composited by this renderer with the gold route line,
-// compass, quest card, round minimap and speed readout. The backdrop
+// storybook houses stepping down the bowl wall to the Star Core spire;
+// assets/map.jpg: the same crater city from directly above, nine ring
+// streets around the crystal; assets/core.jpg: the Core plaza at
+// ground level, wardens and market stalls under the gondola cables)
+// with illustrated hero and gondola-cart sprites (assets/hero.png,
+// assets/cart.png, generated for this entry and chroma-keyed),
+// composited by this renderer with the gold route line, compass,
+// quest card, round minimap and speed readout. The backdrop
 // parallaxes as the hero walks the rings; a missing asset fails
 // visibly instead of falling back to code-drawn art.
 // One renderer draws the playable game and all four screenshot scenes:
@@ -23,7 +25,7 @@ const TAU = Math.PI * 2;
 const ASSETS = {};
 export async function loadAssets() {
   const files = { backdrop: 'assets/backdrop.jpg', hero: 'assets/hero.png',
-    cart: 'assets/cart.png' };
+    cart: 'assets/cart.png', map: 'assets/map.jpg', core: 'assets/core.jpg' };
   await Promise.all(Object.entries(files).map(([name, src]) => new Promise(
     (resolve, reject) => {
       const img = new Image();
@@ -641,31 +643,19 @@ function drawCountsStrip(ctx) {
 }
 
 function drawMap(ctx, world) {
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#8fd0ee');
-  g.addColorStop(1, '#ffe3b3');
-  ctx.fillStyle = g;
+  // the illustrated crater-city map fills the frame; route, markers and
+  // labels are composited over the painting so the map reads as the
+  // same world the hero walks, not a flat diagram
+  ctx.drawImage(ASSETS.map, 0, 0, W, H);
+  ctx.fillStyle = 'rgba(24,34,48,0.16)';
   ctx.fillRect(0, 0, W, H);
-  const cx = 520, cy = 372;
-  const cols = ['#d9b878', '#cbb877', '#b5ba72', '#97b56e', '#7cab6e',
-    '#649e72', '#558f7c', '#4d7f86', '#7fb6c9'];
-  for (let ring = 0; ring < 9; ring++) {
-    ctx.fillStyle = cols[ring];
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 452 - ring * 47, 318 - ring * 33, 0, 0, TAU);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(110,76,48,0.5)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 452 - ring * 47, 318 - ring * 33, 0, 0, TAU);
-    ctx.stroke();
-  }
+  const cx = 545, cy = 362;
   const pos = (ring, angle) => {
-    const rx = 452 - ring * 47 - 24;
-    const ry = 318 - ring * 33 - 17;
+    const rx = 486 - ring * 50;
+    const ry = 306 - ring * 32;
     return [cx + Math.cos(angle) * rx, cy + Math.sin(angle) * ry];
   };
-  ctx.strokeStyle = 'rgba(70,52,38,0.55)';
+  ctx.strokeStyle = 'rgba(255,244,214,0.5)';
   ctx.lineWidth = 2;
   for (const st of STATIONS) {
     if (st.ring !== 0) continue;
@@ -674,41 +664,67 @@ function drawMap(ctx, world) {
   }
   for (const lm of LANDMARKS) {
     const [lx, ly] = pos(lm.ring, lm.angle);
-    poly(ctx, [[lx - 7, ly], [lx, ly - 20 * lm.height], [lx + 7, ly]], '#8a5a33');
-    ctx.fillStyle = '#ffd678';
-    ctx.beginPath(); ctx.arc(lx, ly - 20 * lm.height, 3.4, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ffb52e';
+    ctx.strokeStyle = 'rgba(90,52,16,0.9)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(lx, ly - 11 * lm.height);
+    ctx.lineTo(lx + 6, ly);
+    ctx.lineTo(lx, ly + 6);
+    ctx.lineTo(lx - 6, ly);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   for (const st of STATIONS) {
     const [sx, sy] = pos(st.ring, st.angle);
     ctx.fillStyle = '#b03a4b';
-    rr(ctx, sx - 8, sy - 7, 16, 14, 3); ctx.fill();
+    ctx.strokeStyle = '#fff3da';
+    ctx.lineWidth = 1.8;
+    rr(ctx, sx - 8, sy - 7, 16, 14, 3); ctx.fill(); ctx.stroke();
   }
   for (const res of RESIDENTS) {
     const [rx, ry] = pos(res.ring, res.angle);
-    ctx.fillStyle = `hsl(${res.coat} 65% 45%)`;
-    ctx.beginPath(); ctx.arc(rx, ry, 4.4, 0, TAU); ctx.fill();
+    ctx.fillStyle = `hsl(${res.coat} 70% 52%)`;
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(rx, ry, 4.6, 0, TAU); ctx.fill(); ctx.stroke();
   }
-  drawCoreSpire(ctx, cx, cy + 26, 0.62, world.coreCharge, world.time);
   const q = currentQuest(world);
   const [hx, hy] = pos(world.hero.ring, world.hero.angle);
   const [tx, ty] = pos(q.targetRing, q.targetAngle);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+  ctx.lineWidth = 10;
+  ctx.setLineDash([13, 10]);
+  ctx.beginPath(); ctx.moveTo(hx, hy);
+  ctx.quadraticCurveTo(cx, cy - 60, tx, ty); ctx.stroke();
   ctx.strokeStyle = '#ffb52e';
   ctx.lineWidth = 6;
-  ctx.setLineDash([12, 9]);
   ctx.beginPath(); ctx.moveTo(hx, hy);
   ctx.quadraticCurveTo(cx, cy - 60, tx, ty); ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = '#e8452c';
-  ctx.beginPath(); ctx.arc(tx, ty, 12, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(tx, ty, 13, 0, TAU); ctx.fill(); ctx.stroke();
   label(ctx, '◆', tx, ty + 1, 16, '#ffffff');
-  drawPersonBack(ctx, hx, hy + 16, 0.42, 8, world.hero.walkPhase, true);
-  label(ctx, 'YOU', hx, hy - 62, 19, '#20303f');
+  drawHeroSprite(ctx, hx, hy + 30, 96, Math.sin(world.hero.walkPhase) * 2);
+  ctx.fillStyle = 'rgba(255,243,218,0.92)';
+  rr(ctx, hx - 34, hy - 92, 68, 26, 8); ctx.fill();
+  label(ctx, 'YOU', hx, hy - 79, 18, '#7a3a1e');
   RINGS.forEach((ring, i) => {
-    const [nx, ny] = pos(i, -0.62);
-    label(ctx, `${i + 1} ${ring.name}`, nx + 8, ny, 17, 'rgba(50,38,24,0.92)', 'left', 700);
+    const [nx, ny] = pos(i, -2.45);
+    const text = `${i + 1} ${ring.name}`;
+    ctx.font = '700 16px system-ui, sans-serif';
+    const tw = ctx.measureText(text).width;
+    ctx.fillStyle = 'rgba(24,34,48,0.72)';
+    rr(ctx, nx - tw - 18, ny - 13, tw + 16, 26, 8); ctx.fill();
+    label(ctx, text, nx - 10, ny, 16, '#ffe9c4', 'right', 700);
   });
-  ctx.fillStyle = 'rgba(20,34,48,0.92)';
+  ctx.fillStyle = 'rgba(20,34,48,0.9)';
   rr(ctx, 1006, 30, 252, 660, 16); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,214,120,0.55)';
+  ctx.lineWidth = 2;
+  rr(ctx, 1006, 30, 252, 660, 16); ctx.stroke();
   label(ctx, 'CRATER RINGS', 1132, 72, 30, '#ffffff');
   label(ctx, 'the whole city sits', 1132, 104, 18, '#cfe2ee', 'center', 600);
   label(ctx, 'in a crater', 1132, 128, 18, '#cfe2ee', 'center', 600);
@@ -724,7 +740,9 @@ function drawMap(ctx, world) {
     label(ctx, line, 1132, 176 + i * 27, 19,
       line.startsWith('◆') ? '#ffb52e' : '#e8f2f8', 'center', 700);
   });
-  label(ctx, 'M or E — back to the street', 520, 700, 19, 'rgba(50,38,24,0.9)', 'center', 700);
+  ctx.fillStyle = 'rgba(24,34,48,0.78)';
+  rr(ctx, 356, 682, 328, 30, 9); ctx.fill();
+  label(ctx, 'M or E — back to the street', 520, 697, 18, '#ffe9c4', 'center', 700);
 }
 
 export function drawScene(ctx, world, shot) {
@@ -734,7 +752,16 @@ export function drawScene(ctx, world, shot) {
   }
   const phase = world.hero.walkPhase;
   const charge = world.mode === 'core' ? Math.max(world.coreCharge, 0.62) : 0.25;
-  if (shot === 'core' || world.mode === 'core') drawBackdrop(ctx, world, 1.5, 470);
+  if (shot === 'core' || world.mode === 'core') {
+    // the illustrated Core plaza at ground level: crystal, wardens,
+    // market stalls and gondolas overhead, hero in the foreground
+    const img = ASSETS.core;
+    const scale = Math.max(W / img.width, H / img.height) * 1.06;
+    const w = img.width * scale;
+    const h = img.height * scale;
+    const ox = -Math.sin(world.hero.angle) * 22 - (w - W) / 2;
+    ctx.drawImage(img, ox, (H - h) / 2, w, h);
+  }
   else if (shot === 'ride' || world.mode === 'ride') drawBackdrop(ctx, world, 1.22, 400);
   else drawBackdrop(ctx, world, 1.1, 372);
   if (charge > 0.4) {
@@ -769,15 +796,10 @@ export function drawScene(ctx, world, shot) {
     ctx.strokeStyle = 'rgba(255,255,255,0.85)';
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(556, 560); ctx.quadraticCurveTo(610, 470, 640, 392); ctx.stroke();
-    drawHeroSprite(ctx, 500, 716, 352, 0);
-    ctx.save();
-    ctx.globalAlpha = 0.92;
-    ctx.filter = 'hue-rotate(140deg) saturate(0.8)';
-    drawHeroSprite(ctx, 836, 700, 190, 0);
-    ctx.restore();
-    ctx.fillStyle = 'rgba(255,243,218,0.88)';
-    rr(ctx, 686, 486, 300, 28, 8); ctx.fill();
-    label(ctx, 'Keeper Ansel · the wardens watch', 836, 500, 17, '#7a3a1e');
+    drawHeroSprite(ctx, 452, 716, 368, 0);
+    ctx.fillStyle = 'rgba(255,243,218,0.9)';
+    rr(ctx, 656, 452, 320, 28, 8); ctx.fill();
+    label(ctx, 'Keeper Ansel · the wardens watch', 816, 466, 17, '#7a3a1e');
     label(ctx, 'WAKE THE STAR CORE', 660, 126, 40, '#fff8ea');
     ctx.fillStyle = 'rgba(20,34,48,0.55)';
     rr(ctx, 430, 150, 420, 34, 9); ctx.fill();
